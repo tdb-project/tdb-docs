@@ -162,7 +162,12 @@ curl -fsS http://localhost:8000/health  # {"status":"ok",...}
 ```
 
 The container runs as a **non-root** user (`tdb`). Keep it that way; do not add
-`--user root`.
+`--user root`. From 0.40.6 that user cannot change the image's own code or licence:
+`/app/src` and `/app/license.jwt` belong to root, and `/app` is `root:tdb` with the sticky
+bit, so the server can write only `/app/data`, `/app/logs` and the files it creates in
+`/app` (the default audit log, `/app/tdb_audit.jsonl`). An image you build on ours (as for
+the [SQL Server driver](#54-sql-server-driver)) switches to `USER root` for its own steps, as
+the recipe does, and back to `USER tdb` at the end.
 
 ---
 

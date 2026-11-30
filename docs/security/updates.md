@@ -77,6 +77,23 @@ Edition's security policy and known design constraints, see the
 [`SECURITY.md`](https://github.com/tdb-project/tdb-community/blob/main/SECURITY.md)
 in the open-source repository.
 
+### 2026-11-30 — The server's user could change the image's code; base images pinned by tag
+
+**Enterprise; fixed in 0.40.6. Community is not affected** (its image is built
+separately). Found by the 2026-11-27 security review (finding 5); we know of no use of it.
+
+Up to 0.40.5 the image gave the user TDB runs as ownership of all of `/app`, its code in
+`/app/src` and the baked licence included. Nothing in TDB writes there, but anything that
+ran as that user could have changed the code, and the change would have lasted across
+restarts of the container (not a new container from the image). From 0.40.6 the code and
+the licence belong to root; the server may still create, rotate and remove its own files
+in `/app`, such as the default audit log. Also from 0.40.6 the base images are pinned by
+digest, so every build of a release is the same build, and the pins are moved to the
+current images before each release.
+
+**Action:** upgrade. Nothing changes for a deployment that follows this guide: `/app/data`
+and `/app/logs` stay writable.
+
 ### 2026-11-30 — A MySQL query could run past `TDB_QUERY_TIMEOUT`
 
 **Enterprise; fixed in 0.40.5. Community is not affected** (it has no MySQL). Found while
