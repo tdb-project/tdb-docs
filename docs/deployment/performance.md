@@ -22,8 +22,8 @@ Every connector reads a bounded batch: a server-side cursor on PostgreSQL, an un
 cursor on MySQL, a limited fetch on SQL Server, Snowflake, CSV, Parquet and DuckDB files, and on
 ClickHouse a block read that stops at the cap and closes the connection. MongoDB is the
 exception: TDB copies the collections a query reads before it runs the SQL, so what bounds
-a MongoDB query is the copy, capped at `TDB_MONGO_MAX_DOCUMENTS` documents and
-`TDB_MONGO_MAX_BYTES` of BSON (100,000 and 256 MB by default), not the row cap
+a MongoDB query is the copy: at most `TDB_MONGO_MAX_DOCUMENTS` documents in each collection it
+reads and `TDB_MONGO_MAX_BYTES` of BSON in all (100,000 and 256 MB by default), not the row cap
 ([MongoDB](../connectors/mongodb.md)). See
 [capacity planning](it-admin-guide.md#8-performance-capacity).
 
