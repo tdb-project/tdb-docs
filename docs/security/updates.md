@@ -77,6 +77,29 @@ Edition's security policy and known design constraints, see the
 [`SECURITY.md`](https://github.com/tdb-project/tdb-community/blob/main/SECURITY.md)
 in the open-source repository.
 
+### 2026-11-30 — Snowflake callers could read each other's queries and results
+
+**Enterprise; fixed in 0.40.3. Community is not affected** (it has no Snowflake). Found by
+the 2026-11-27 security review and reproduced on a real Snowflake account; we know of no use
+of it.
+
+Every caller of a Snowflake source shares its Snowflake user, and Snowflake lets a user read
+its own query history and, for 24 hours, its results. A key with no [policy](policies.md)
+could read other callers' SQL, with its values, through
+`TABLE(INFORMATION_SCHEMA.QUERY_HISTORY_BY_USER())`, and their result rows through
+`TABLE(RESULT_SCAN('<query id>'))`, in every release before 0.40.3. That defeats `TDB_AUDIT_SQL`
+(values kept out of TDB's own logs) and crosses sources and tenants that share the same
+Snowflake user. It gave no table the role could not already read. Keys under a policy were
+already refused. From 0.40.3 TDB refuses `RESULT_SCAN`, `INFORMATION_SCHEMA` table
+functions, any function named `…HISTORY…`, the shared `SNOWFLAKE` database and names given
+as strings ([the list](../connectors/snowflake.md#other-callers-queries-and-results)).
+
+Also in 0.40.3: a query on a schema the role cannot see was `500 internal error`; it is
+`400 query_failed`, like a table the role cannot see.
+
+**Action:** upgrade. To keep sources apart in Snowflake as well, give each its own
+Snowflake user.
+
 ### 2026-11-27 — zlib CVE-2026-85091 in the image
 
 **Enterprise; fixed in 0.40.2.** Images up to 0.40.1 carry `zlib1g

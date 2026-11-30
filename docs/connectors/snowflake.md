@@ -190,6 +190,25 @@ From 0.38.4 the validator also refuses `SYSTEM$CANCEL_…` and `SYSTEM$ABORT_…
 of a source runs as its one Snowflake user, so one key could otherwise cancel another's
 queries.
 
+### Other callers' queries and results
+
+Every caller of a source runs as its one Snowflake user, and Snowflake always lets a user
+read its own query history and, for 24 hours, its results. So from 0.40.3 TDB refuses these
+in a query on a Snowflake source, as `400 sql_validation_failed`, whatever the role may do:
+
+| Refused | Why |
+|---|---|
+| `RESULT_SCAN(…)`, anywhere in the query | It returns the rows of an earlier query by the same user: another caller's result |
+| Every `INFORMATION_SCHEMA` table function: `QUERY_HISTORY_BY_USER()`, `LOGIN_HISTORY()`, `TASK_HISTORY()`, `EXTERNAL_TABLE_FILES()`, … | They read the account's history; the query history holds other callers' SQL, with its values |
+| Any function whose name contains `HISTORY`, with or without `INFORMATION_SCHEMA.` | The schema can be left off when it is the current one. A user-defined function with such a name is refused too |
+| Any name in the shared `SNOWFLAKE` database, and the schemas `ACCOUNT_USAGE`, `READER_ACCOUNT_USAGE`, `ORGANIZATION_USAGE` and `DATA_SHARING_USAGE` | `ACCOUNT_USAGE.QUERY_HISTORY` and `ACCESS_HISTORY` hold every query in the account, when the role is granted them. The `SNOWFLAKE` database cannot be registered |
+| A name given as a string: `IDENTIFIER('…')`, `TABLE('…')` | TDB cannot check what it names |
+| SQL TDB cannot parse as Snowflake | Every check above depends on reading it |
+
+`INFORMATION_SCHEMA` views (`TABLES`, `COLUMNS`, …), `FLATTEN`, `GENERATOR`,
+`SPLIT_TO_TABLE` and your own table functions still work. A key under a
+[policy](../security/policies.md) was already refused all of these.
+
 See [Minimum required permissions](#minimum-required-database-permissions) for the
 full grant chain to set up a `tdb_reader` role.
 
