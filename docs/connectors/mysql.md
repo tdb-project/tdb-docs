@@ -160,8 +160,16 @@ MySQL source, as `400 sql_validation_failed`, whatever the user may do:
 | `information_schema.PROCESSLIST` | It holds the SQL of the user's other sessions while they run: other callers' queries, with their values. No grant takes it away |
 | `information_schema.INNODB_TRX` | It holds running SQL too, for a user granted `PROCESS` |
 | The `performance_schema` and `sys` schemas | Their statement tables hold history, for a user granted access to them |
-| An executable comment, `/*! … */` | MySQL runs its body, which TDB reads as a comment. Optimizer hints (`/*+ … */`) still work |
+| An executable comment, `/*! … */` | MySQL runs its body, which TDB reads as a comment. Optimizer hints (`/*+ … */`) still work, except the two below |
+| A `MAX_EXECUTION_TIME` or `SET_VAR` hint (from 0.40.5) | A statement's own limit wins over the one TDB sets for the session, so the query ran past `TDB_QUERY_TIMEOUT` |
 | SQL TDB cannot parse as MySQL | Every check above depends on reading it |
+
+From 0.40.5 TDB also stops a statement itself once `TDB_QUERY_TIMEOUT` (or
+`TDB_STREAM_TIMEOUT`, for a stream) has passed, whatever kept it running: one second past
+the limit it sends `KILL QUERY` for it from a second connection, and the caller gets
+`504 query_timeout`. A user may always cancel its own statements, so this needs no grant.
+If TDB cannot open that connection (for example, the user's connection limit is reached),
+it logs `mysql_kill_failed` and the statement may run on.
 
 `information_schema.TABLES`, `COLUMNS` and the other metadata tables still work. The
 `information_schema`, `performance_schema` and `sys` databases cannot be registered. A key

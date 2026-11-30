@@ -77,6 +77,22 @@ Edition's security policy and known design constraints, see the
 [`SECURITY.md`](https://github.com/tdb-project/tdb-community/blob/main/SECURITY.md)
 in the open-source repository.
 
+### 2026-11-30 — A MySQL query could run past `TDB_QUERY_TIMEOUT`
+
+**Enterprise; fixed in 0.40.5. Community is not affected** (it has no MySQL). Found while
+checking the MySQL fix below; we know of no use of it.
+
+TDB limits a MySQL query by setting the session's `max_execution_time`. A statement's
+`/*+ MAX_EXECUTION_TIME(n) */` or `/*+ SET_VAR(max_execution_time = n) */` hint wins over
+that, so a key with no [policy](policies.md) could keep a query running for as long as the
+hint said. TDB's client gave up five seconds after the timeout, answering `500`, but MySQL
+went on running the statement, holding a thread and CPU on your database. Keys under a
+policy were already refused both hints. From 0.40.5 TDB refuses the two hints, and it
+cancels a statement that outlasts the limit itself (`KILL QUERY` from a second connection,
+`504 query_timeout`), whatever kept it running.
+
+**Action:** upgrade. No grant changes: a MySQL user may always cancel its own statements.
+
 ### 2026-11-30 — MySQL callers could read each other's running queries
 
 **Enterprise; fixed in 0.40.4. Community is not affected** (it has no MySQL). Found while
