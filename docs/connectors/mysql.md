@@ -149,6 +149,24 @@ Read-only access is enforced at two independent layers:
 This means your `tdb_reader` database user does not need `INSERT`, `UPDATE`, `DELETE`,
 or `DDL` privileges — `SELECT` only is sufficient and recommended.
 
+### Other callers' queries
+
+Every caller of a source runs as its one MySQL user, and MySQL always shows a user its own
+sessions, with the SQL each is running. So from 0.40.4 TDB refuses these in a query on a
+MySQL source, as `400 sql_validation_failed`, whatever the user may do:
+
+| Refused | Why |
+|---|---|
+| `information_schema.PROCESSLIST` | It holds the SQL of the user's other sessions while they run: other callers' queries, with their values. No grant takes it away |
+| `information_schema.INNODB_TRX` | It holds running SQL too, for a user granted `PROCESS` |
+| The `performance_schema` and `sys` schemas | Their statement tables hold history, for a user granted access to them |
+| An executable comment, `/*! … */` | MySQL runs its body, which TDB reads as a comment. Optimizer hints (`/*+ … */`) still work |
+| SQL TDB cannot parse as MySQL | Every check above depends on reading it |
+
+`information_schema.TABLES`, `COLUMNS` and the other metadata tables still work. The
+`information_schema`, `performance_schema` and `sys` databases cannot be registered. A key
+under a [policy](../security/policies.md) was already refused all of these.
+
 ---
 
 ## Schema introspection
@@ -294,7 +312,8 @@ Check that:
 ### `permission denied` on query
 
 If TDB can connect but queries fail, the database user may lack `SELECT` on the
-target table. Check your MySQL grants (see [Minimum required permissions](#minimum-required-database-permissions)).
+target table. From 0.40.4 this is `400` with MySQL's message (error 1142 or 1143); before,
+it was `500 internal error`. Check your MySQL grants (see [Minimum required permissions](#minimum-required-database-permissions)).
 
 ### `Access denied` when connecting remotely
 

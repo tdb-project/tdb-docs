@@ -77,6 +77,31 @@ Edition's security policy and known design constraints, see the
 [`SECURITY.md`](https://github.com/tdb-project/tdb-community/blob/main/SECURITY.md)
 in the open-source repository.
 
+### 2026-11-30 — MySQL callers could read each other's running queries
+
+**Enterprise; fixed in 0.40.4. Community is not affected** (it has no MySQL). Found while
+checking the other engines for the Snowflake issue below; we know of no use of it.
+
+Every caller of a MySQL source shares its MySQL user, and MySQL always shows a user its own
+sessions. A key with no [policy](policies.md) could read other callers' SQL, with its
+values, from `information_schema.PROCESSLIST` while those queries ran, in every release
+before 0.40.4. There is no stored history and no results, and no table the user could not
+already read. Keys under a policy were already refused. From 0.40.4 TDB refuses
+`PROCESSLIST`, `INNODB_TRX`, the `performance_schema` and `sys` schemas, and executable
+comments (`/*! … */`) ([the list](../connectors/mysql.md#other-callers-queries)).
+
+Also in 0.40.4: a MySQL table or column the user has no grant on was `500 internal error`;
+it is `400 query_failed`.
+
+**SQL Server** was checked the same way and is not affected: with the
+[documented grants](../connectors/sqlserver.md#minimum-required-database-permissions),
+SQL Server itself refuses every view of other sessions' SQL (running requests, the plan
+cache, Query Store) and shows a user only its own session. A user granted
+`VIEW SERVER STATE` or `VIEW DATABASE STATE` would see other callers' SQL: do not grant
+them to TDB's user. **PostgreSQL** was checked in 0.40.1 and is not affected.
+
+**Action:** upgrade.
+
 ### 2026-11-30 — Snowflake callers could read each other's queries and results
 
 **Enterprise; fixed in 0.40.3. Community is not affected** (it has no Snowflake). Found by
