@@ -42,7 +42,7 @@ downloaded tens of thousands of times a week because nothing better exists at th
 TDB is a lightweight, self-hosted middleware that sits in front of your existing data
 sources — **all of them** — on **your own infrastructure**:
 
-- **Self-hosted** — data never leaves your perimeter; nothing is routed through a SaaS vendor.
+- **Self-hosted** — TDB and your databases stay on your own servers; nothing is routed through a SaaS vendor. An agent receives only the results it asks for, under your rules.
 - **Multi-source** — connects to the databases you already run; no migration, no consolidation.
 - **REST + SQL + MCP, simultaneously** — one governed surface for dashboards, scripts, and any MCP-compatible AI tool.
 - **Your existing SQL tools, unchanged** — Metabase, DBeaver, `psql` and other PostgreSQL clients connect through the [wire gateway](integrations/postgres-wire.md) with only a new host, port and password, and every statement is governed and audited like any other (enterprise).

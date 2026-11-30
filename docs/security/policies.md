@@ -192,6 +192,10 @@ withheld column, a row filter, a view over a protected table named in the warnin
 clauses refused under a rule (`FINAL`, `SAMPLE`, `ARRAY JOIN`, `PREWHERE`, `LIMIT … BY`,
 `SETTINGS`, `FORMAT`; see [ClickHouse](../connectors/clickhouse.md#policies)).
 
+On **MongoDB** (enterprise 0.40.0, against MongoDB 8): rules name collections as tables, and a
+mask, a withheld field and a row filter apply as on the other sources; see
+[MongoDB](../connectors/mongodb.md#policies).
+
 ### What a policied caller sees
 
 | Surface | Behaviour |

@@ -319,6 +319,13 @@ GRANT SELECT ON SCHEMA::dbo TO tdb_reader;
 
 TDB does not need `INSERT`, `UPDATE`, `DELETE`, `CREATE`, or any other permission.
 
+**Do not grant `VIEW SERVER STATE`, `VIEW SERVER PERFORMANCE STATE`, `VIEW DATABASE STATE` or
+`VIEW DATABASE PERFORMANCE STATE`.** Every caller of a source runs as this one login, and those
+permissions let it read the SQL of its other sessions (running requests, the plan cache, Query
+Store): one caller could read another's queries, with their values. With the grants above SQL
+Server refuses all of these views (checked with enterprise 0.40.4; see
+[Security & updates](../security/updates.md)).
+
 ### Use a least-privileged role
 
 **From enterprise 0.12.0, TDB refuses to query as a login in `sysadmin` or

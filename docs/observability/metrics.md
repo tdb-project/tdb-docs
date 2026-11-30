@@ -45,8 +45,8 @@ The response is in standard Prometheus text exposition format.
 |---|---|---|---|
 | `tdb_source_query_duration_seconds` | Histogram | `source_type` | Time spent executing a query against a data source |
 
-`source_type` is the registered source's type — `csv`, `postgres`, `mysql`,
-`sqlserver` or `snowflake` — so a slow source can be identified without
+`source_type` is the registered source's type — `csv`, `parquet`, `duckdb`, `postgres`,
+`mysql`, `sqlserver`, `snowflake`, `clickhouse` or `mongodb` — so a slow source can be identified without
 correlating against your database's own monitoring. Queries arriving over REST,
 MCP and named views are all counted.
 

@@ -25,7 +25,7 @@ audited endpoint. Next customer, same setup.
 | Their own sign-in | [Single sign-on (OIDC) and SCIM](../auth/sso.md) |
 | One deployment for several customers | [Tenants](../security/tenants.md): each with its own sources, keys, policies and audit log |
 | Lower token cost | [Lean Mode](../api/mcp.md#saving-tokens-lean-mode): a 100-row answer went from 10,412 to 6,868 tokens and a 30-table schema from 5,235 to 3,025, with the same answers on our 21-question check ([measurements](../deployment/performance.md)) |
-| To stay inside their network | One Docker image or [Helm chart](../deployment/kubernetes.md). Claude Desktop with the TDB extension and Claude Code need no internet access at TDB ([Claude in a private network](../deployment/private-network.md)) |
+| To stay inside their network | One Docker image, with a [reference Kubernetes manifest](../deployment/it-admin-guide.md#43-kubernetes-reference-only). Claude Desktop with the TDB extension and Claude Code need no internet access at TDB ([Claude in a private network](../deployment/private-network.md)) |
 | The same queries every time | [Named views](../api/views.md) with typed parameters: write a query once, the agent calls it by name |
 | To debug on site | Every query is audited, failures included, with the reason; [Prometheus metrics](../observability/metrics.md) |
 

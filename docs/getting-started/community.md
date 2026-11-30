@@ -236,5 +236,6 @@ are logged too, as `"event":"denied"` with an `action` and a `reason`:
 ## Next steps
 
 - Full README & source: [github.com/tdb-project/tdb-community](https://github.com/tdb-project/tdb-community)
-- Outgrown one CSV? [Compare editions](../pricing.md) — Enterprise adds Postgres/MySQL/SQL
-  Server/Snowflake, multiple sources, OAuth, RBAC, and tamper-evident audit export.
+- Outgrown one CSV? [Compare editions](../pricing.md) — Enterprise adds PostgreSQL, MySQL, SQL
+  Server, Snowflake, ClickHouse, MongoDB, Parquet and DuckDB sources, as many at once as you need,
+  single sign-on, column and row policies, query approvals, and a tamper-evident audit log with export.
