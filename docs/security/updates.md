@@ -77,6 +77,17 @@ Edition's security policy and known design constraints, see the
 [`SECURITY.md`](https://github.com/tdb-project/tdb-community/blob/main/SECURITY.md)
 in the open-source repository.
 
+### 2026-12-11 — `filelock` advisories (Snowflake connector)
+
+**Enterprise; fixed in 0.40.7. Community does not ship `filelock`** (only a development
+tool uses it). About 30 advisories were published against `filelock` before 4.3.0 between
+2026-12-06 and 12-08, rated low and medium: most need another local user who can plant
+files in the lock directory, or Windows. TDB does not use `filelock` itself; the Snowflake
+connector uses it for its certificate revocation cache. 0.40.6 and earlier ship 4.2.7;
+0.40.7 ships 4.5.0. We know of no use of these against TDB.
+
+**Action:** upgrade, especially if you use a Snowflake source.
+
 ### 2026-11-30 — The server's user could change the image's code; base images pinned by tag
 
 **Enterprise; fixed in 0.40.6. Community is not affected** (its image is built

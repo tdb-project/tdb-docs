@@ -15,6 +15,12 @@ To see what you are running: `GET /v1/version`. How to upgrade: [Upgrading](depl
     a caller could notice — even when the change is a fix. Read the action column for
     every minor.
 
+## December 2026
+
+| Date | Enterprise | Community | What changed | Action on upgrade |
+|---|---|---|---|---|
+| 12-11 | **0.40.7** | — | **Security (dependency):** `filelock` 4.5.0 (was 4.2.7), after about 30 advisories against versions before 4.3.0. TDB does not use it itself; the Snowflake connector does, for its certificate revocation cache. No code or configuration change. See [Security & updates](security/updates.md). | None. |
+
 ## November 2026
 
 | Date | Enterprise | Community | What changed | Action on upgrade |
