@@ -31,7 +31,7 @@ for the entry format.
 | 403 | `cursor_wrong_caller` | The cursor was issued to another caller, or to this key before it was rotated (enterprise, from 0.31.0) | Start again from the first page |
 | 403 | `sql_file_access` | The SQL named a file other than the source's own | Query the registered table (`data`) only |
 | 403 | `path_outside_allowed_dir` | The registered file resolves outside `TDB_ALLOWED_DATA_DIR` | Move the file under the data directory |
-| 403 | `privileged_db_role` | The source connects as a database role that can reach the server's files or programs (enterprise, from 0.12.0), or, on SQL Server, read other sessions' SQL (`db_owner` or a `VIEW … STATE` permission, from 0.41.0) | Register it with a least-privileged role. See [PostgreSQL](../connectors/postgresql.md#use-a-least-privileged-role), [SQL Server](../connectors/sqlserver.md#use-a-least-privileged-role) |
+| 403 | `privileged_db_role` | The source connects as a database role that can reach the server's files or programs (enterprise, from 0.12.0), or read other sessions' SQL: on SQL Server `db_owner` or a `VIEW … STATE` permission (from 0.41.0), on PostgreSQL `pg_read_all_stats` or `pg_monitor` (from 0.42.0) | Register it with a least-privileged role. See [PostgreSQL](../connectors/postgresql.md#use-a-least-privileged-role), [SQL Server](../connectors/sqlserver.md#use-a-least-privileged-role) |
 | 403 | `invalid_origin` | A request from a browser page on another origin | Add the origin to `TDB_CORS_ORIGINS` (enterprise) |
 | 403 | — | `license_expired` body: the licence is expired or invalid (enterprise) | Contact us for a renewed licence |
 | 404 | `source_not_found` | No source with that name or UUID | `GET /v1/sources` lists them |

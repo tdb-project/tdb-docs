@@ -77,6 +77,30 @@ Edition's security policy and known design constraints, see the
 [`SECURITY.md`](https://github.com/tdb-project/tdb-community/blob/main/SECURITY.md)
 in the open-source repository.
 
+### 2026-12-11 — A PostgreSQL role in `pg_read_all_stats` or `pg_monitor` exposed other sessions' SQL; `pg_stat_statements` exposed other callers' SQL
+
+**Enterprise; fixed in 0.42.0. Community has no PostgreSQL connector.** We know of no use of it.
+
+Every caller of a source runs as the source's one role. If that role was a member of
+`pg_read_all_stats`, or of `pg_monitor`, which contains it (directly or through another role,
+as a managed service's admin role may be), any caller allowed to query the source could read
+the SQL every session on the server was running, in `pg_stat_activity`: other databases and
+other applications included, with their values. A grant `WITH INHERIT FALSE, SET TRUE` reached
+the same through `set_config('role', …)` within one query. From 0.42.0 TDB refuses such a role on
+every connection (403 `privileged_db_role`).
+
+Separately, where the `pg_stat_statements` extension is installed in the source's database, any
+caller could read the statements other callers of the same source had run. On PostgreSQL 15
+that text keeps its values; from 16 values are replaced by `$1`, `$2`, … and table and column
+names remain. This needed no extra grant. From 0.42.0 TDB refuses SQL naming
+`pg_stat_statements` (400 `sql_validation_failed`).
+
+**Action:** check each PostgreSQL source's role with the query in
+[Use a least-privileged role](../connectors/postgresql.md#use-a-least-privileged-role) and narrow
+it if `read_all_stats` is `true`, then upgrade. A source left on such a role stops answering after
+the upgrade unless `TDB_ALLOW_PRIVILEGED_DB_ROLE=true` is set. If `pg_stat_statements` is installed
+in a source's database, also revoke it from TDB's role (the same page shows how).
+
 ### 2026-12-11 — A SQL Server login broader than the documented grants exposed other sessions' SQL
 
 **Enterprise; fixed in 0.41.0 (the check), and in every version by using the documented

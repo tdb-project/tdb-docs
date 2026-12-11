@@ -355,6 +355,7 @@ source, DuckDB's own parser must also read the query as exactly one `SELECT`.
 | `SELECT 1 /* outer /* inner */ still a comment */` | ✅ nested comments |
 | a query that one engine would read as two statements | ❌ `Only one statement per query is allowed` |
 | `SELECT pg_terminate_backend(pid) FROM pg_stat_activity` | ❌ `Function not allowed: pg_terminate_backend`, **from 0.38.4 / 0.18.2**. Also `pg_cancel_backend`, `query_to_xml…`, `ts_stat`, `ts_rewrite`, Snowflake `SYSTEM$CANCEL_…` / `SYSTEM$ABORT_…`, and any `U&"…"` identifier. Matched inside quotes and comments too, so a query whose text merely mentions one is refused |
+| `SELECT query FROM pg_stat_statements` | ❌ (PostgreSQL) `pg_stat_statements is not allowed: it shows other callers' queries`, **from enterprise 0.42.0**. Also `pg_stat_statements_info`; the name is matched anywhere in the statement, quotes included |
 | `SELECT pg_advisory_lock(42)` | ❌ `Function not allowed: pg_advisory_lock`, **from 0.38.8 / 0.18.4**. Also every `pg_advisory_*` and `pg_try_advisory_*` function and MySQL's `GET_LOCK`, `RELEASE_LOCK`, `RELEASE_ALL_LOCKS`: a session lock outlives the query and would hold up the source's own applications. Matched inside quotes and comments too |
 
 Both refusals are HTTP 400 and audited as `sql_validation_failed`. Ordinary SQL

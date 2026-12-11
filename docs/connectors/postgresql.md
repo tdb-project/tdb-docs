@@ -249,7 +249,13 @@ From 0.38.2, a member of any superuser role is refused too: it can make itself
 superuser with `set_config('role', …)`.
 Such a role can read server files with `pg_read_file()` even inside a
 read-only transaction, so every TDB key allowed to query the source — `read`
-included — would have that reach too. The check runs whenever TDB opens a
+included — would have that reach too.
+
+**From 0.42.0, a member of `pg_read_all_stats` is refused too**, and so a member of
+`pg_monitor`, which contains it, directly or through another role. Such a role sees the
+SQL of every session on the server in `pg_stat_activity`, other databases and other
+applications included, with its values, so every caller of the source could read it.
+A grant `WITH INHERIT FALSE` still counts: `set_config('role', …)` reaches it. The check runs whenever TDB opens a
 connection; a refused query returns **403** (MCP: a tool error) and is audited
 as `privileged_db_role`.
 
@@ -260,10 +266,34 @@ SELECT EXISTS (SELECT 1 FROM pg_roles s
                WHERE s.rolsuper AND pg_has_role(current_user, s.oid, 'MEMBER')) AS superuser,
        pg_has_role(current_user, 'pg_read_server_files', 'MEMBER') AS read_files,
        pg_has_role(current_user, 'pg_write_server_files', 'MEMBER') AS write_files,
-       pg_has_role(current_user, 'pg_execute_server_program', 'MEMBER') AS run_programs;
+       pg_has_role(current_user, 'pg_execute_server_program', 'MEMBER') AS run_programs,
+       pg_has_role(current_user, 'pg_read_all_stats', 'MEMBER') AS read_all_stats;
 ```
 
-All four should be `false`. If a deployment genuinely must use such a role,
+All five should be `false`.
+
+!!! warning "Upgrading a source on a managed service's admin user (0.42.0)"
+    A managed service's admin role may hold `pg_monitor`: Neon's default role does,
+    and Amazon RDS's master user can see every connection. A source registered with
+    such a user is refused after upgrading to 0.42.0. Run the query above as the
+    source's user before upgrading, and if `read_all_stats` is `true`, create a role
+    with only the [minimum permissions](#minimum-required-database-permissions).
+
+### `pg_stat_statements` is refused
+
+The `pg_stat_statements` extension keeps the SQL every session of a role ran, and every
+caller of a source shares its role. On PostgreSQL 15 the text TDB's queries leave there
+keeps their values; from 16 values are replaced by `$1`, `$2`, …, but table and column
+names remain. **From 0.42.0 TDB refuses SQL naming `pg_stat_statements`** (the view, the
+function and `pg_stat_statements_info`), with a 400 audited `sql_validation_failed`, on
+REST, MCP and the wire gateway. The name is matched anywhere in the statement, quotes
+included, so a column whose name starts with it is refused too. If the extension is
+installed in the source's database, also take it away from TDB's role:
+
+```sql
+REVOKE ALL ON pg_stat_statements FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION pg_stat_statements(boolean) FROM PUBLIC;
+``` If a deployment genuinely must use such a role,
 `TDB_ALLOW_PRIVILEGED_DB_ROLE=true` turns the check off — see the
 [environment variables](../reference/environment-variables.md).
 
