@@ -186,7 +186,10 @@ it is `400 query_failed`.
 SQL Server itself refuses every view of other sessions' SQL (running requests, the plan
 cache, Query Store) and shows a user only its own session. A user granted
 `VIEW SERVER STATE` or `VIEW DATABASE STATE` would see other callers' SQL: do not grant
-them to TDB's user. **PostgreSQL** was checked in 0.40.1 and is not affected.
+them to TDB's user. **PostgreSQL** was checked in 0.40.1 with the documented grants and the
+same role, and showed nothing. *(Updated 2026-12-11: from 0.41.0 TDB refuses a SQL Server login
+with those permissions, and 0.42.0 found and closed two PostgreSQL cases this check missed: a role
+in `pg_read_all_stats` or `pg_monitor`, and `pg_stat_statements`. See the two entries at the top.)*
 
 **Action:** upgrade.
 
