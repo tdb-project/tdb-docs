@@ -12,24 +12,25 @@ theme:
   logo: assets/logo.svg
   favicon: assets/logo.svg
   palette:
-    # Light FIRST: the landing page at tdb.asvanlabs.com is light and editorial,
+    # Light FIRST: the landing page at tdb.asvanlabs.com is light,
     # and a reader crossing from it should land on the same surface. Dark stays
     # one click away for anyone who prefers it.
     - scheme: default
-      primary: indigo
-      accent: indigo
+      primary: blue
+      accent: blue
       toggle:
         icon: material/weather-sunny
         name: Switch to dark mode
     - scheme: slate
-      primary: indigo
-      accent: indigo
+      primary: blue
+      accent: blue
       toggle:
         icon: material/weather-night
         name: Switch to light mode
-  font:
-    text: Inter
-    code: JetBrains Mono
+  # Geist and JetBrains Mono are served from docs/fonts (stylesheets/tdb.css),
+  # as on tdb.asvanlabs.com and asvanlabs.com; false stops Material loading
+  # Google Fonts.
+  font: false
   features:
     - navigation.tabs
     - navigation.sections
