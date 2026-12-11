@@ -19,6 +19,7 @@ To see what you are running: `GET /v1/version`. How to upgrade: [Upgrading](depl
 
 | Date | Enterprise | Community | What changed | Action on upgrade |
 |---|---|---|---|---|
+| 12-11 | **0.41.0** | — | **Security (SQL Server):** a login that can read other sessions' SQL is refused (403 `privileged_db_role`): `db_owner`, `VIEW SERVER STATE`, `VIEW SERVER PERFORMANCE STATE`, `VIEW DATABASE STATE`, `VIEW DATABASE PERFORMANCE STATE`, `##MS_ServerStateReader##`. With one of them, any caller could read other statements, values included. The privileged-role message now ends "could reach beyond the source's data". See [Security & updates](security/updates.md). | **A SQL Server source on such a login stops answering.** Narrow it to the [documented grants](connectors/sqlserver.md#minimum-required-database-permissions), or set `TDB_ALLOW_PRIVILEGED_DB_ROLE=true` to accept the risk. Check first with the query in [Use a least-privileged role](connectors/sqlserver.md#use-a-least-privileged-role). |
 | 12-11 | **0.40.7** | — | **Security (dependency):** `filelock` 4.5.0 (was 4.2.7), after about 30 advisories against versions before 4.3.0. TDB does not use it itself; the Snowflake connector does, for its certificate revocation cache. No code or configuration change. See [Security & updates](security/updates.md). | None. |
 
 ## November 2026

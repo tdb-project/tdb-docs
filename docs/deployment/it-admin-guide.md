@@ -385,7 +385,8 @@ curl -fsS -X POST http://localhost:8000/v1/sources \
 - **From 0.12.0 TDB enforces part of this:** a source connecting as a role that can
   reach the database server's files or programs — a PostgreSQL superuser (from 0.38.2 also a member of a superuser role), a MySQL user
   with `FILE`, SQL Server `sa` / `sysadmin` / `bulkadmin`, a ClickHouse user with any grant
-  beyond `SELECT`/`SHOW` on its databases (from 0.39.0) — is refused on every query
+  beyond `SELECT`/`SHOW` on its databases (from 0.39.0), and from 0.41.0 a SQL Server login that can
+  read other sessions' SQL (`db_owner` or a `VIEW … STATE` permission) — is refused on every query
   (403, audited `privileged_db_role`). A read-only session does not stop such a role
   reading host files, so every API key allowed to query the source would inherit that
   reach. Plan the role before upgrading; `TDB_ALLOW_PRIVILEGED_DB_ROLE=true` overrides.

@@ -77,6 +77,26 @@ Edition's security policy and known design constraints, see the
 [`SECURITY.md`](https://github.com/tdb-project/tdb-community/blob/main/SECURITY.md)
 in the open-source repository.
 
+### 2026-12-11 — A SQL Server login broader than the documented grants exposed other sessions' SQL
+
+**Enterprise; fixed in 0.41.0 (the check), and in every version by using the documented
+grants. Community has no SQL Server connector.** We know of no use of it.
+
+Every caller of a source runs as the source's one login. If that login was `db_owner`, or held
+`VIEW DATABASE STATE` or `VIEW DATABASE PERFORMANCE STATE`, any caller allowed to query the
+source could read the database's Query Store: the text of statements other callers and other
+applications ran there, values included, kept 30 days by default. With `VIEW SERVER STATE`,
+`VIEW SERVER PERFORMANCE STATE` or `##MS_ServerStateReader##` they could also read every
+running request and the plan cache on the server, other databases' included. A login with only
+the [documented grants](../connectors/sqlserver.md#minimum-required-database-permissions) was never
+exposed: SQL Server refuses those views to it. The docs advised against these permissions since
+0.40.4; from 0.41.0 TDB refuses such a login on every connection (403 `privileged_db_role`).
+
+**Action:** check each SQL Server source's login with the query in
+[Use a least-privileged role](../connectors/sqlserver.md#use-a-least-privileged-role) and narrow
+it if the result is `1`, then upgrade. A source left on such a login stops answering after the
+upgrade unless `TDB_ALLOW_PRIVILEGED_DB_ROLE=true` is set.
+
 ### 2026-12-11 — `filelock` advisories (Snowflake connector)
 
 **Enterprise; fixed in 0.40.7. Community does not ship `filelock`** (only a development

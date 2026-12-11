@@ -319,11 +319,13 @@ GRANT SELECT ON SCHEMA::dbo TO tdb_reader;
 
 TDB does not need `INSERT`, `UPDATE`, `DELETE`, `CREATE`, or any other permission.
 
-**Do not grant `VIEW SERVER STATE`, `VIEW SERVER PERFORMANCE STATE`, `VIEW DATABASE STATE` or
-`VIEW DATABASE PERFORMANCE STATE`.** Every caller of a source runs as this one login, and those
-permissions let it read the SQL of its other sessions (running requests, the plan cache, Query
-Store): one caller could read another's queries, with their values. With the grants above SQL
-Server refuses all of these views (checked with enterprise 0.40.4; see
+**Do not add the login to `db_owner`, and do not grant `VIEW SERVER STATE`, `VIEW SERVER
+PERFORMANCE STATE`, `VIEW DATABASE STATE`, `VIEW DATABASE PERFORMANCE STATE` or the
+`##MS_ServerStateReader##` role.** Every caller of a source runs as this one login, and those let
+it read other sessions' SQL, with their values: the database's Query Store (which `db_owner` can
+read), and with the server permissions every running request and the plan cache on the server,
+other applications' included. With the grants above SQL Server refuses all of these views, and
+**from enterprise 0.41.0 TDB refuses a login that holds any of them** (next section; see
 [Security & updates](../security/updates.md)).
 
 ### Use a least-privileged role
@@ -332,15 +334,25 @@ Server refuses all of these views (checked with enterprise 0.40.4; see
 `bulkadmin`, or holding `CONTROL SERVER` or `ADMINISTER BULK OPERATIONS`.**
 Those can read server files with `OPENROWSET(BULK …)` inside a transaction
 TDB rolls back, so every TDB key allowed to query the source would have that
-reach. `sa` is refused. A refused query returns **403** (MCP: a tool error) and
-is audited as `privileged_db_role`.
+reach. `sa` is refused. **From enterprise 0.41.0 it also refuses a login that
+holds `VIEW DATABASE STATE` or `VIEW DATABASE PERFORMANCE STATE` on the source's
+database**, which `db_owner`, `VIEW SERVER STATE`, `VIEW SERVER PERFORMANCE STATE`
+and `##MS_ServerStateReader##` all carry: such a login reads other sessions' SQL
+(see above). A refused query returns **403** (MCP: a tool error) and is audited
+as `privileged_db_role`. The check runs on every new connection, so a grant made
+after registration is caught too.
 
-Check before registering — the result must be `0`:
+Check before registering, connected as the login to the source's database — the
+result must be `0` (on SQL Server 2019 the `PERFORMANCE STATE` name is unknown and
+counts as not held):
 
 ```sql
 SELECT CASE WHEN IS_SRVROLEMEMBER('sysadmin') = 1
               OR IS_SRVROLEMEMBER('bulkadmin') = 1
+              OR HAS_PERMS_BY_NAME(NULL, NULL, 'CONTROL SERVER') = 1
               OR HAS_PERMS_BY_NAME(NULL, NULL, 'ADMINISTER BULK OPERATIONS') = 1
+              OR HAS_PERMS_BY_NAME(DB_NAME(), 'DATABASE', 'VIEW DATABASE STATE') = 1
+              OR HAS_PERMS_BY_NAME(DB_NAME(), 'DATABASE', 'VIEW DATABASE PERFORMANCE STATE') = 1
             THEN 1 ELSE 0 END;
 ```
 
